@@ -7,6 +7,7 @@ import com.humam.digitalwallet.enums.Role;
 import com.humam.digitalwallet.exception.UserAlreadyExistsException;
 import com.humam.digitalwallet.repository.WalletUserRepository;
 import com.humam.digitalwallet.service.WalletUserService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -16,8 +17,12 @@ public class WalletUserServiceImpl implements WalletUserService {
 
     private final WalletUserRepository walletUserRepository;
 
-    public WalletUserServiceImpl(WalletUserRepository wallerUserRepository){
+    private final PasswordEncoder passwordEncoder;
+
+    public WalletUserServiceImpl(WalletUserRepository wallerUserRepository,
+                                 PasswordEncoder passwordEncoder){
         this.walletUserRepository=wallerUserRepository;
+        this.passwordEncoder=passwordEncoder;
     }
 
     @Override
@@ -34,7 +39,7 @@ public class WalletUserServiceImpl implements WalletUserService {
         WalletUser walletUser = WalletUser.builder()
                 .fullName(registerUserRequest.getFullName())
                 .email(registerUserRequest.getEmail())
-                .password(registerUserRequest.getPassword())
+                .password(passwordEncoder.encode(registerUserRequest.getPassword()))
                 .role(Role.USER)
                 .build();
 
