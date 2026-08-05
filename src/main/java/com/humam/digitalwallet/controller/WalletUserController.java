@@ -1,6 +1,8 @@
 package com.humam.digitalwallet.controller;
 
+import com.humam.digitalwallet.dto.request.LoginRequest;
 import com.humam.digitalwallet.dto.request.RegisterUserRequest;
+import com.humam.digitalwallet.dto.response.LoginResponse;
 import com.humam.digitalwallet.dto.response.RegisterUserResponse;
 import com.humam.digitalwallet.service.WalletUserService;
 import jakarta.validation.Valid;
@@ -29,6 +31,16 @@ public class WalletUserController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> loginUser(
+            @Valid @RequestBody LoginRequest loginRequest){
+
+        return ResponseEntity.ok(
+                walletUserService.loginUser(loginRequest)
+        );
+
     }
 
 }
