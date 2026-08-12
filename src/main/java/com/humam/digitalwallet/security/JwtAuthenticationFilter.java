@@ -36,16 +36,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        String jwt= authHeader.substring(7);
-        String email= jwtService.extractEmail(jwt);
+        try {
+            String jwt = authHeader.substring(7);
+            String email = jwtService.extractEmail(jwt);
 
-        UsernamePasswordAuthenticationToken authentication=
-                new UsernamePasswordAuthenticationToken(
-                        email,
-                        null,
-                        userDetailsService.loadUserByUsername(email).getAuthorities()
-                );
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            email,
+                            null,
+                            userDetailsService.loadUserByUsername(email).getAuthorities()
+                    );
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+        }catch(Exception ex){
+            SecurityContextHolder.clearContext();
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
 
         filterChain.doFilter(request, response);
     }

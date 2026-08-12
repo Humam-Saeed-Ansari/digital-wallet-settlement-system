@@ -8,10 +8,8 @@ import com.humam.digitalwallet.service.WalletUserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
@@ -39,6 +37,15 @@ public class WalletUserController {
 
         return ResponseEntity.ok(
                 walletUserService.loginUser(loginRequest)
+        );
+
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<String> getCurrentUser(Authentication authentication){
+
+        return ResponseEntity.ok(
+                "Logged in as: "+ authentication.getName()
         );
 
     }
