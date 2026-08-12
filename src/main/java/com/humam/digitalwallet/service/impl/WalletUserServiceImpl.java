@@ -9,6 +9,7 @@ import com.humam.digitalwallet.enums.Role;
 import com.humam.digitalwallet.exception.UserAlreadyExistsException;
 import com.humam.digitalwallet.repository.WalletUserRepository;
 import com.humam.digitalwallet.security.CustomUserDetails;
+import com.humam.digitalwallet.security.JwtService;
 import com.humam.digitalwallet.service.WalletUserService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,12 +28,16 @@ public class WalletUserServiceImpl implements WalletUserService {
 
     private final AuthenticationManager authenticationManager;
 
+    private final JwtService jwtService;
+
     public WalletUserServiceImpl(WalletUserRepository wallerUserRepository,
                                  PasswordEncoder passwordEncoder,
-                                 AuthenticationManager authenticationManager){
+                                 AuthenticationManager authenticationManager,
+                                 JwtService jwtService){
         this.walletUserRepository=wallerUserRepository;
         this.passwordEncoder=passwordEncoder;
         this.authenticationManager=authenticationManager;
+        this.jwtService=jwtService;
     }
 
     @Override
@@ -73,13 +78,15 @@ public class WalletUserServiceImpl implements WalletUserService {
                 )
         );
 
+        String token= jwtService.generateToken(loginRequest.getEmail());
+
         CustomUserDetails userDetails=(CustomUserDetails) authentication.getPrincipal();
 
         return LoginResponse.builder()
                 .message("Login successful")
+                .token(token)
                 .build();
 
     }
-
 
 }
