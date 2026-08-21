@@ -4,9 +4,11 @@ import com.humam.digitalwallet.dto.request.LoginRequest;
 import com.humam.digitalwallet.dto.request.RegisterUserRequest;
 import com.humam.digitalwallet.dto.response.LoginResponse;
 import com.humam.digitalwallet.dto.response.RegisterUserResponse;
+import com.humam.digitalwallet.entity.Wallet;
 import com.humam.digitalwallet.entity.WalletUser;
 import com.humam.digitalwallet.enums.Role;
 import com.humam.digitalwallet.exception.UserAlreadyExistsException;
+import com.humam.digitalwallet.repository.WalletRepository;
 import com.humam.digitalwallet.repository.WalletUserRepository;
 import com.humam.digitalwallet.security.CustomUserDetails;
 import com.humam.digitalwallet.security.JwtService;
@@ -17,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 @Service
@@ -30,14 +33,18 @@ public class WalletUserServiceImpl implements WalletUserService {
 
     private final JwtService jwtService;
 
-    public WalletUserServiceImpl(WalletUserRepository wallerUserRepository,
+    private final WalletRepository walletRepository;
+
+    public WalletUserServiceImpl(WalletUserRepository walletUserRepository,
                                  PasswordEncoder passwordEncoder,
                                  AuthenticationManager authenticationManager,
-                                 JwtService jwtService){
-        this.walletUserRepository=wallerUserRepository;
+                                 JwtService jwtService,
+                                 WalletRepository walletRepository){
+        this.walletUserRepository=walletUserRepository;
         this.passwordEncoder=passwordEncoder;
         this.authenticationManager=authenticationManager;
         this.jwtService=jwtService;
+        this.walletRepository=walletRepository;
     }
 
     @Override
@@ -59,6 +66,13 @@ public class WalletUserServiceImpl implements WalletUserService {
                 .build();
 
         WalletUser savedUser= walletUserRepository.save(walletUser);
+
+        Wallet wallet= Wallet.builder()
+                .walletUser(savedUser)
+                .balance(BigDecimal.ZERO)
+                .build();
+
+        walletRepository.save(wallet);
 
         return RegisterUserResponse.builder()
                 .id(savedUser.getId())
