@@ -1,7 +1,6 @@
 package com.humam.digitalwallet.controller;
 
 import com.humam.digitalwallet.dto.response.WalletResponse;
-import com.humam.digitalwallet.entity.Wallet;
 import com.humam.digitalwallet.repository.WalletUserRepository;
 import com.humam.digitalwallet.service.WalletService;
 import org.springframework.security.core.Authentication;
